@@ -1,0 +1,93 @@
+<?php
+    session_start();
+
+    include "../koneksi.php";
+
+    if (!isset($_SESSION['siswa'])) {
+        header("location: login-siswa.php");
+        exit;
+    }
+
+    $siswa = $_SESSION['siswa'];
+
+    //ambil data dari tabel kategori di databse
+    $kategori = mysqli_query(
+        $conn, "SELECT * FROM kategori"
+    );
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css">
+    <title>Buat Pengaduan</title>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-success">
+        <div class="container-fluid">
+            <a href="index-siswa.php" class="navbar-brand">
+            <i class="fa-solid fa-arrow-left"></i> Kembali
+            </a>
+            <span class="navbar-text text-white">
+               <p><b>NIS:</b> <?= $siswa['nis']; ?>
+                  <b>Kelas:</b> <?= $siswa['kelas']; ?>
+               </p>
+            </span>
+        </div>
+    </nav>
+
+ <div class="container mt-2">
+        <div class="card shadow">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-plus"></i> form pengaduan siswa
+            </h5>
+        
+
+        <div class="card-body">
+           <form method="POST" action="../proses/simpan-pengaduan.php">
+              <div class="mb-3">
+                <label class="form-label">Kategori Sarana : </label>
+               <select name="id_kategori" class="form-select">
+                    <option value="">--Silahkan pilih kategori sarana</option>
+
+                     <?php while ($k = mysqli_fetch_assoc($kategori)) { ?>
+
+                    <option value="<?= $k['id_kategori']; ?>">
+                    <?= $k['ket_kategori']; ?>
+                    </option>
+                 <?php } ?>
+
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Lokasi</label>
+                <input type="text" name="lokasi" class="form-control" required>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Deskripsi Pengaduan</label>
+                <textarea name="ket" class="form-control" rows="4" required></textarea>
+              </div>
+
+              <div class="d-flex justify-content-between">
+                <button class="btn btn-light"><a href="index-siswa.php">
+                    <i class="fa-solid fa-arrow-left"></i> Batal
+                </a>
+                    </button>
+
+                <button type="submit" name="kirim" class="btn btn-success">
+                    Kirim Pengaduan
+                </button>
+
+              </div>
+           </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
